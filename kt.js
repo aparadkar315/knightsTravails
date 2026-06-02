@@ -3,38 +3,38 @@ function knightMoves(src, dest) {
   let shortestPath = [];
   queue.push(src);
 
-  if (!queue.includes(dest)) {
-    function possibleMoves(currPos) {
-      if (queue.length === 0) return;
-      const nextPos = [
-        [currPos[0] + 2, currPos[1] - 1],
-        [currPos[0] + 2, currPos[1] + 1],
-        [currPos[0] + 1, currPos[1] + 2],
-        [currPos[0] - 1, currPos[1] + 2],
-        [currPos[0] - 2, currPos[1] + 1],
-        [currPos[0] - 2, currPos[1] - 1],
-        [currPos[0] - 1, currPos[1] - 2],
-        [currPos[0] + 1, currPos[1] - 2],
-      ];
-      for (let i = 0; i < nextPos.length; i++) {
-        if (
-          nextPos[i][0] >= 0 &&
-          nextPos[i][0] <= 7 &&
-          nextPos[i][1] >= 0 &&
-          nextPos[i][1] <= 7 &&
-          !queue.includes(nextPos[i]) &&
-          !shortestPath.includes(nextPos[i])
-        ) {
-          queue.push(nextPos[i]);
-        }
-      }
-      shortestPath.push(queue[0]);
-      queue.shift();
-      possibleMoves(queue[0]);
+  function possibleMoves(currPos) {
+    if (queue.includes(dest)) {
+      shortestPath.push(dest);
+      return shortestPath;
     }
-  } else {
-    shortestPath.push(dest);
+    const nextPos = [
+      [currPos[0] + 2, currPos[1] - 1],
+      [currPos[0] + 2, currPos[1] + 1],
+      [currPos[0] + 1, currPos[1] + 2],
+      [currPos[0] - 1, currPos[1] + 2],
+      [currPos[0] - 2, currPos[1] + 1],
+      [currPos[0] - 2, currPos[1] - 1],
+      [currPos[0] - 1, currPos[1] - 2],
+      [currPos[0] + 1, currPos[1] - 2],
+    ];
+    for (let i = 0; i < nextPos.length; i++) {
+      if (
+        nextPos[i][0] >= 0 &&
+        nextPos[i][0] <= 7 &&
+        nextPos[i][1] >= 0 &&
+        nextPos[i][1] <= 7 &&
+        !queue.includes(nextPos[i]) &&
+        !shortestPath.includes(nextPos[i])
+      ) {
+        queue.push(nextPos[i]);
+      }
+    }
+    shortestPath.push(queue[0]);
+    queue.shift();
+    possibleMoves(queue[0]);
   }
-
-  console.log();
+  return possibleMoves(src);
 }
+
+console.log(knightMoves([3, 3], [4, 3]));
