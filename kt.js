@@ -1,40 +1,77 @@
-function knightMoves(src, dest) {
-  let queue = [];
-  let shortestPath = [];
-  queue.push(src);
+function getNeighbours(currPos) {
+  const neighbours = [
+    [currPos[0] + 2, currPos[1] - 1],
+    [currPos[0] + 2, currPos[1] + 1],
+    [currPos[0] + 1, currPos[1] + 2],
+    [currPos[0] - 1, currPos[1] + 2],
+    [currPos[0] - 2, currPos[1] + 1],
+    [currPos[0] - 2, currPos[1] - 1],
+    [currPos[0] - 1, currPos[1] - 2],
+    [currPos[0] + 1, currPos[1] - 2],
+  ];
 
-  function possibleMoves(currPos) {
-    if (queue.includes(dest)) {
-      shortestPath.push(dest);
-      return shortestPath;
+  let validNeighbours = [];
+
+  for (const neighbour of neighbours) {
+    if (isValidNeighbour(neighbour)) {
+      validNeighbours.push(neighbour);
     }
-    const nextPos = [
-      [currPos[0] + 2, currPos[1] - 1],
-      [currPos[0] + 2, currPos[1] + 1],
-      [currPos[0] + 1, currPos[1] + 2],
-      [currPos[0] - 1, currPos[1] + 2],
-      [currPos[0] - 2, currPos[1] + 1],
-      [currPos[0] - 2, currPos[1] - 1],
-      [currPos[0] - 1, currPos[1] - 2],
-      [currPos[0] + 1, currPos[1] - 2],
-    ];
-    for (let i = 0; i < nextPos.length; i++) {
-      if (
-        nextPos[i][0] >= 0 &&
-        nextPos[i][0] <= 7 &&
-        nextPos[i][1] >= 0 &&
-        nextPos[i][1] <= 7 &&
-        !queue.includes(nextPos[i]) &&
-        !shortestPath.includes(nextPos[i])
-      ) {
-        queue.push(nextPos[i]);
-      }
-    }
-    shortestPath.push(queue[0]);
-    queue.shift();
-    possibleMoves(queue[0]);
   }
-  return possibleMoves(src);
+
+  return validNeighbours;
 }
 
-console.log(knightMoves([3, 3], [4, 3]));
+function isValidNeighbour(neighbour) {
+  if (
+    neighbour[0] >= 0 &&
+    neighbour[0] <= 7 &&
+    neighbour[1] >= 0 &&
+    neighbour[1] <= 7
+  )
+    return true;
+  return false;
+}
+
+function knightMoves(src, dest) {
+  const queue = [
+    {
+      position: src,
+      path: [src],
+    },
+  ];
+
+  const visited = new Set();
+  visited.add(src.toString());
+
+  while (queue.length > 0) {
+    const currPos = queue.shift();
+    const [x, y] = currPos.position;
+
+    if (x === dest[0] && y === dest[1]) {
+      return currPos.path;
+    }
+
+    const neighbours = getNeighbours(currPos.position);
+    for (const neighbour of neighbours) {
+      const key = neighbour.toString();
+      if (!visited.has(key)) {
+        queue.push({
+          position: neighbour,
+          path: [...currPos.path, neighbour],
+        });
+      }
+    }
+  }
+}
+
+function printMoves(src, dest) {
+  const path = knightMoves(src, dest);
+
+  console.log(`You made it in ${path.length - 1} moves! Here's your path:`);
+
+  for (const position of path) {
+    console.log(position);
+  }
+}
+
+printMoves([3, 3], [4, 3]);
